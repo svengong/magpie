@@ -894,6 +894,13 @@ resolve to the same model and display name as regular inference
 names and metadata keep their existing interpretation
 (`TestOtherVendorsListsKeepTheCatalogsLevels`, `TestSyntheticAPIIsItsHostOnly`).
 
+Splash's `/v1/models` puts a model's thinking in its `reasoning` object
+instead: `{"thinks":true,"efforts":["low","high","xhigh"],"default":"high"}`.
+`splashFacts` reads `thinks` as the model reasoning, `efforts` as its levels
+and `default` as its default effort; the levels stand only where the row
+names none itself (`supported_reasoning_levels`), and a missing or non-object
+`reasoning` leaves the model as before (`TestFetchSplashReasoning`).
+
 A model no rule can read (a relay's rename, `ds.4.1(WB)` for
 `deepseek-v4.1-flash`, pinmmis on X) takes its specs from the model the
 user said it is the same as: the editor's Same as, settings'

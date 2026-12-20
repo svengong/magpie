@@ -1380,6 +1380,7 @@ func fetchPage(ctx context.Context, url, key string, anthropic bool, headers map
 			m.MaxContext = int(n)
 		}
 		kimiFacts(&m, r)
+		splashFacts(&m, r)
 		if images, ok := r.SupportsImages.(bool); ok && m.ImageInput == nil {
 			m.ImageInput, m.Images = &images, images
 		}
@@ -1625,6 +1626,29 @@ func kimiFacts(m *Model, r liveModel) {
 	if d, _ := field(r.ThinkEfforts, "default_effort").(string); d != "" {
 		m.DefaultEffort = d
 	} else if d, _ := field(r.Reasoning, "effort", "default").(string); d != "" {
+		m.DefaultEffort = d
+	}
+}
+
+// splashFacts reads what a Splash server's /v1/models says of a model's
+// thinking into m: its reasoning object, {"thinks":true,"efforts":["low",
+// "high","xhigh"],"default":"high"}. Splash lists the efforts a request's
+// reasoning_effort may name and the one it thinks at when none is asked;
+// a model with efforts thinks, even where the catalog knows its id as one
+// that doesn't. A list that already gave levels (supported_reasoning_levels)
+// keeps them.
+func splashFacts(m *Model, r liveModel) {
+	reasoning, ok := r.Reasoning.(map[string]any)
+	if !ok {
+		return
+	}
+	if thinks, _ := reasoning["thinks"].(bool); thinks {
+		m.Reasoning = true
+	}
+	if levels := levelsOf(reasoning["efforts"]); len(levels) > 0 && len(m.Efforts) == 0 {
+		m.Efforts = levels
+	}
+	if d, _ := reasoning["default"].(string); d != "" && m.DefaultEffort == "" {
 		m.DefaultEffort = d
 	}
 }
